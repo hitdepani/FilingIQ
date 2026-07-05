@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -43,7 +44,7 @@
         .search-box {
             background: white;
             border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
             padding: 24px;
             margin-bottom: 32px;
         }
@@ -105,8 +106,13 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         .error {
@@ -122,7 +128,7 @@
         .answer-box {
             background: white;
             border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
             padding: 28px;
             margin-bottom: 24px;
         }
@@ -186,6 +192,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="header">
@@ -195,12 +202,8 @@
 
         <div class="search-box">
             <form id="searchForm">
-                <input 
-                    type="text" 
-                    id="question" 
-                    placeholder="Ask about Reliance, TCS, Infosys, SEBI regulations..." 
-                    autocomplete="off"
-                >
+                <input type="text" id="question" placeholder="Ask about Reliance, TCS, Infosys, SEBI regulations..."
+                    autocomplete="off">
                 <button type="submit" id="searchBtn">Search</button>
             </form>
         </div>
@@ -209,7 +212,7 @@
     </div>
 
     <script>
-        const API_URL = 'http://localhost:8000';
+        const API_URL = 'https://filingiq-757520255342.us-central1.run.app';
         const form = document.getElementById('searchForm');
         const input = document.getElementById('question');
         const btn = document.getElementById('searchBtn');
@@ -218,7 +221,7 @@
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const question = input.value.trim();
-            
+
             if (!question) return;
 
             resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Searching...</p></div>';
@@ -260,7 +263,7 @@
             } catch (error) {
                 resultDiv.innerHTML = `
                     <div class="error">
-                        ❌ Could not connect to API. Make sure the backend is running on localhost:8000
+                        ❌ Could not connect to the FilingIQ server. Please try again later.
                     </div>
                 `;
             } finally {
@@ -283,4 +286,5 @@
         input.focus();
     </script>
 </body>
+
 </html>

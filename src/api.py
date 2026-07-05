@@ -66,7 +66,11 @@ class SimpleQueryResponse(BaseModel):
 # ============================================================================
 
 retriever = None
-
+def get_retriever():
+    global retriever
+    if retriever is None:
+        retriever = Retriever()  # Load only on first query
+    return retriever
 @app.on_event("startup")
 async def startup_event():
     """Initialize retriever on startup"""
@@ -191,11 +195,8 @@ async def root():
 # RUN
 # ============================================================================
 
+import os
+
 if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(
-        app,
-        host="0.0.0.0",
-        port=8000,
-        log_level="info"
-    )
+    port = int(os.getenv("PORT", 8000))
+    uvicorn.run("src.api:app", host="0.0.0.0", port=port)

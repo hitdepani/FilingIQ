@@ -38,10 +38,10 @@
 
 ```
 ╔══════════════════════════════════════════════════════════════════╗
-║  📄  Ask ANY question in plain English about Indian company      ║
+║  📄  Ask ANY question in plain English about Indian company     ║
 ║       filings, annual reports & SEBI regulations                 ║
 ║                                                                  ║
-║  🔍  Get back a precise, cited answer sourced directly from       ║
+║  🔍  Get back a precise, cited answer sourced directly from      ║
 ║       2,735 indexed document chunks — no hallucinations          ║
 ║                                                                  ║
 ║  ⚡  Powered by Hybrid RAG: BM25 + Vector Search + Cross-Encoder ║
