@@ -1,0 +1,21 @@
+name: FilingIQ CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install lightweight test dependencies
+        run: |
+          pip install fastapi==0.115.6 pydantic==2.10.4 python-multipart==0.0.20 python-dotenv==1.0.1 pytest==8.3.4 httpx==0.28.1
+      - name: Run API test suite
+        run: python -m pytest -v

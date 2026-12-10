@@ -1,290 +1,318 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FilingIQ - Document Research</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FilingIQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #FAFAF9; color: #18181B; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: #f8f9fa;
-            color: #1a1a1a;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 40px 20px;
-        }
-
-        .header {
-            margin-bottom: 40px;
-            text-align: center;
-        }
-
-        .header h1 {
-            font-size: 32px;
-            font-weight: 600;
-            margin-bottom: 8px;
-            color: #1a1a1a;
-        }
-
-        .header p {
-            font-size: 14px;
-            color: #666;
-        }
-
-        .search-box {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            padding: 24px;
-            margin-bottom: 32px;
-        }
-
-        .search-box form {
-            display: flex;
-            gap: 12px;
-        }
-
-        .search-box input {
-            flex: 1;
-            border: 1px solid #e0e0e0;
-            border-radius: 8px;
-            padding: 12px 16px;
-            font-size: 15px;
-            transition: border-color 0.2s;
-        }
-
-        .search-box input:focus {
-            outline: none;
-            border-color: #1a73e8;
-        }
-
-        .search-box button {
-            padding: 12px 28px;
-            background: #1a73e8;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .search-box button:hover {
-            background: #1557b0;
-        }
-
-        .search-box button:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-
-        .loading {
-            text-align: center;
-            padding: 40px;
-            color: #666;
-        }
-
-        .spinner {
-            display: inline-block;
-            width: 40px;
-            height: 40px;
-            border: 3px solid #f0f0f0;
-            border-top: 3px solid #1a73e8;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        .error {
-            background: #fee;
-            border: 1px solid #fcc;
-            border-radius: 8px;
-            padding: 16px;
-            color: #c00;
-            margin-bottom: 24px;
-            font-size: 14px;
-        }
-
-        .answer-box {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            padding: 28px;
-            margin-bottom: 24px;
-        }
-
-        .answer-box h2 {
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #999;
-            margin-bottom: 16px;
-            font-weight: 600;
-        }
-
-        .answer-text {
-            font-size: 16px;
-            line-height: 1.6;
-            color: #1a1a1a;
-            margin-bottom: 20px;
-        }
-
-        .sources {
-            border-top: 1px solid #e0e0e0;
-            padding-top: 20px;
-        }
-
-        .sources h3 {
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #999;
-            margin-bottom: 12px;
-            font-weight: 600;
-        }
-
-        .source-item {
-            padding: 12px 0;
-            border-bottom: 1px solid #f0f0f0;
-            font-size: 13px;
-            color: #666;
-        }
-
-        .source-item:last-child {
-            border-bottom: none;
-        }
-
-        .no-results {
-            text-align: center;
-            padding: 60px 20px;
-            color: #999;
-        }
-
-        .no-results svg {
-            width: 60px;
-            height: 60px;
-            margin-bottom: 16px;
-            opacity: 0.3;
-        }
-
-        .no-results p {
-            font-size: 16px;
-        }
-    </style>
+    /* Clean publication-grade Markdown styling */
+    .prose-answer p { margin-bottom: 0.75rem; line-height: 1.7; color: #27272A; }
+    .prose-answer p:last-child { margin-bottom: 0; }
+    .prose-answer strong { color: #09090B; font-weight: 600; }
+    .prose-answer ul, .prose-answer ol { margin: 0.5rem 0 0.85rem 1.25rem; }
+    .prose-answer ul { list-style: disc; }
+    .prose-answer ol { list-style: decimal; }
+    .prose-answer li { margin-bottom: 0.3rem; line-height: 1.6; color: #27272A; }
+    .prose-answer code { font-family: 'JetBrains Mono', monospace; font-size: 0.8em; background: #F4F4F5; padding: 0.12rem 0.35rem; border-radius: 4px; color: #18181B; }
+    .prose-answer table { width: 100%; border-collapse: collapse; margin: 0.9rem 0; font-size: 0.85rem; }
+    .prose-answer th { text-align: left; font-weight: 600; background: #F4F4F5; color: #18181B; padding: 0.55rem 0.75rem; border-bottom: 1px solid #E4E4E7; }
+    .prose-answer td { padding: 0.55rem 0.75rem; border-bottom: 1px solid #F4F4F5; color: #3F3F46; vertical-align: top; }
+    .prose-answer tr:last-child td { border-bottom: none; }
+    .cite-badge { display: inline-flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 500; background: #F4F4F5; color: #18181B; border: 1px solid #E4E4E7; border-radius: 4px; padding: 0 0.35rem; margin: 0 0.1rem; vertical-align: baseline; }
+  </style>
 </head>
-
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>FilingIQ</h1>
-            <p>Search Indian company filings and SEBI regulations</p>
-        </div>
-
-        <div class="search-box">
-            <form id="searchForm">
-                <input type="text" id="question" placeholder="Ask about Reliance, TCS, Infosys, SEBI regulations..."
-                    autocomplete="off">
-                <button type="submit" id="searchBtn">Search</button>
-            </form>
-        </div>
-
-        <div id="result"></div>
+<body class="min-h-screen antialiased selection:bg-zinc-200">
+  <!-- Minimal Top Bar -->
+  <header class="border-b border-stone-200/80 bg-[#FAFAF9]/90 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-3xl mx-auto px-5 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-zinc-900"></span>
+        <span class="font-semibold tracking-tight text-zinc-900 text-[15px]">FilingIQ</span>
+      </div>
+      <div id="healthBadge" class="flex items-center gap-2 text-xs text-zinc-500 mono">
+        <span id="statusDot" class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+        <span id="statusText">Connecting...</span>
+      </div>
     </div>
+  </header>
 
-    <script>
-        const API_URL = 'https://filingiq-757520255342.us-central1.run.app';
-        const form = document.getElementById('searchForm');
-        const input = document.getElementById('question');
-        const btn = document.getElementById('searchBtn');
-        const resultDiv = document.getElementById('result');
+  <main class="max-w-3xl mx-auto px-5 pt-10 pb-20 space-y-8">
+    <!-- Hero (Compact & Restraint) -->
+    <section class="space-y-1.5">
+      <h1 class="text-2xl sm:text-[28px] font-semibold tracking-tight text-zinc-950">
+        Ask your filings and PDFs anything.
+      </h1>
+      <p class="text-sm text-zinc-500">
+        Hybrid BM25 + vector retrieval with cross-encoder reranking and page-level citations.
+      </p>
+    </section>
 
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const question = input.value.trim();
+    <!-- Unified Composer Card -->
+    <form id="queryForm" class="bg-white border border-stone-200 rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus-within:border-zinc-400 transition-colors">
+      <div class="p-3.5 pb-2">
+        <textarea id="queryInput" rows="2" required
+          placeholder="Ask a question across corporate filings, SEBI regulations, or an uploaded PDF..."
+          class="w-full resize-none bg-transparent text-[15px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none leading-relaxed"></textarea>
+      </div>
 
-            if (!question) return;
+      <!-- Compact Inline Toolbar -->
+      <div class="px-3.5 py-2.5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Document Scope Selector -->
+          <select id="docFilter"
+            class="text-xs text-zinc-700 bg-stone-100/80 hover:bg-stone-200/70 border border-stone-200/80 rounded-lg px-2.5 py-1.5 focus:outline-none max-w-[210px] truncate cursor-pointer">
+            <option value="">All documents</option>
+          </select>
 
-            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Searching...</p></div>';
-            btn.disabled = true;
+          <!-- Subtle Inline PDF Upload -->
+          <label class="inline-flex items-center gap-1.5 text-xs text-zinc-600 hover:text-zinc-900 bg-white hover:bg-stone-100 border border-stone-200 rounded-lg px-2.5 py-1.5 cursor-pointer transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+            </svg>
+            <span id="uploadLabel">Upload PDF</span>
+            <input id="pdfInput" type="file" accept=".pdf" class="hidden" />
+          </label>
+        </div>
 
-            try {
-                const response = await fetch(`${API_URL}/chat`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ question })
-                });
+        <button id="askBtn" type="submit"
+          class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-40 cursor-pointer">
+          <span>Ask</span>
+          <span class="text-zinc-400 text-[11px] hidden sm:inline">↵</span>
+        </button>
+      </div>
+    </form>
 
-                if (!response.ok) {
-                    throw new Error('API error');
-                }
+    <!-- Upload Feedback Toast (inline, minimal) -->
+    <p id="uploadStatus" class="hidden text-xs text-zinc-600 -mt-5 pl-1"></p>
 
-                const data = await response.json();
+    <!-- Starter Prompts (Hidden once user asks) -->
+    <section id="starterSection" class="flex flex-wrap gap-2">
+      <button type="button" class="starter-btn text-xs text-zinc-600 hover:text-zinc-950 bg-white hover:bg-stone-100 border border-stone-200 rounded-full px-3.5 py-1.5 transition-colors">
+        What are SEBI LODR disclosure rules for material events?
+      </button>
+      <button type="button" class="starter-btn text-xs text-zinc-600 hover:text-zinc-950 bg-white hover:bg-stone-100 border border-stone-200 rounded-full px-3.5 py-1.5 transition-colors">
+        Summarize TCS operating margins and revenue highlights
+      </button>
+      <button type="button" class="starter-btn text-xs text-zinc-600 hover:text-zinc-950 bg-white hover:bg-stone-100 border border-stone-200 rounded-full px-3.5 py-1.5 transition-colors">
+        What is Unpublished Price Sensitive Information (UPSI)?
+      </button>
+    </section>
 
-                let html = `
-                    <div class="answer-box">
-                        <h2>Answer</h2>
-                        <div class="answer-text">${escapeHtml(data.answer)}</div>
-                `;
+    <!-- Answer & Citations -->
+    <section id="answerSection" class="hidden space-y-6 pt-2">
+      <div class="space-y-3">
+        <div class="flex items-center justify-between border-b border-stone-200 pb-2">
+          <span class="text-xs font-medium text-zinc-900">Answer</span>
+          <span id="metaBadge" class="text-[11px] text-zinc-500 mono"></span>
+        </div>
+        <div id="answerText" class="prose-answer text-[15px]"></div>
+      </div>
 
-                if (data.sources && data.sources.length > 0) {
-                    html += `
-                        <div class="sources">
-                            <h3>Sources</h3>
-                            ${data.sources.map(source => `<div class="source-item">📄 ${escapeHtml(source)}</div>`).join('')}
-                        </div>
-                    `;
-                }
+      <div id="sourcesWrap" class="hidden space-y-2.5 pt-2">
+        <span class="text-xs font-medium text-zinc-500 block">Sources</span>
+        <div id="sourcesList" class="grid sm:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+  </main>
 
-                html += '</div>';
-                resultDiv.innerHTML = html;
+  <script>
+    const API_BASE = window.location.origin.startsWith('http') && window.location.port !== '5500'
+      ? '' : 'http://localhost:8000';
 
-            } catch (error) {
-                resultDiv.innerHTML = `
-                    <div class="error">
-                        ❌ Could not connect to the FilingIQ server. Please try again later.
-                    </div>
-                `;
-            } finally {
-                btn.disabled = false;
-            }
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const docFilter = document.getElementById('docFilter');
+    const pdfInput = document.getElementById('pdfInput');
+    const uploadLabel = document.getElementById('uploadLabel');
+    const uploadStatus = document.getElementById('uploadStatus');
+    const queryForm = document.getElementById('queryForm');
+    const queryInput = document.getElementById('queryInput');
+    const askBtn = document.getElementById('askBtn');
+    const starterSection = document.getElementById('starterSection');
+    const answerSection = document.getElementById('answerSection');
+    const answerText = document.getElementById('answerText');
+    const metaBadge = document.getElementById('metaBadge');
+    const sourcesWrap = document.getElementById('sourcesWrap');
+    const sourcesList = document.getElementById('sourcesList');
+
+    marked.setOptions({ breaks: true, gfm: true });
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderAnswer(raw) {
+      // Normalize CJK brackets like 【1】 -> [1] and render clean Markdown
+      const normalized = raw.replace(/【(\d+)】/g, '[$1]');
+      const html = marked.parse(normalized);
+      return html.replace(/\[(\d+)\]/g, '<span class="cite-badge">$1</span>');
+    }
+
+    async function loadMeta() {
+      try {
+        const [hRes, dRes] = await Promise.all([
+          fetch(`${API_BASE}/health`),
+          fetch(`${API_BASE}/documents`)
+        ]);
+        const h = await hRes.json();
+        const d = await dRes.json();
+        statusDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-600';
+        statusText.textContent = `${h.chunks_indexed.toLocaleString()} chunks · ${h.documents} docs`;
+
+        const current = docFilter.value;
+        docFilter.innerHTML = '<option value="">All documents</option>';
+        for (const name of d.documents) {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          docFilter.appendChild(opt);
+        }
+        docFilter.value = current;
+      } catch {
+        statusDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+        statusText.textContent = 'Server offline';
+      }
+    }
+
+    // Auto-upload as soon as user selects a PDF
+    pdfInput.addEventListener('change', async () => {
+      const file = pdfInput.files[0];
+      if (!file) return;
+      uploadLabel.textContent = 'Indexing...';
+      uploadStatus.classList.remove('hidden');
+      uploadStatus.textContent = `Indexing ${file.name}...`;
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await fetch(`${API_BASE}/upload`, { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+        uploadStatus.textContent = `Indexed "${data.source_label}" (+${data.chunks_indexed} chunks). Filter set to this document.`;
+        await loadMeta();
+        docFilter.value = data.source_label;
+      } catch (err) {
+        uploadStatus.textContent = `Upload failed: ${err.message}`;
+      } finally {
+        uploadLabel.textContent = 'Upload PDF';
+        pdfInput.value = '';
+      }
+    });
+
+    function renderSources(sources) {
+      sourcesList.innerHTML = '';
+      if (!sources || sources.length === 0) {
+        sourcesWrap.classList.add('hidden');
+        return;
+      }
+      sourcesWrap.classList.remove('hidden');
+      sources.forEach((s, i) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-stone-200 rounded-xl p-3.5 text-xs space-y-1.5 hover:border-stone-300 transition-colors';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-medium text-zinc-900 truncate"><span class="cite-badge mr-1">${i + 1}</span>${escapeHtml(s.source)}</span>
+            <span class="mono text-[11px] text-zinc-500 shrink-0">p.${s.page} · ${(s.score * 100).toFixed(0)}%</span>
+          </div>
+          <p class="text-zinc-500 leading-relaxed line-clamp-4">${escapeHtml(s.snippet)}</p>
+        `;
+        sourcesList.appendChild(card);
+      });
+    }
+
+    // Submit on Enter (Shift+Enter for newline)
+    queryInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        queryForm.requestSubmit();
+      }
+    });
+
+    document.querySelectorAll('.starter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        queryInput.value = btn.textContent.trim();
+        queryForm.requestSubmit();
+      });
+    });
+
+    queryForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const query = queryInput.value.trim();
+      if (!query) return;
+
+      askBtn.disabled = true;
+      starterSection.classList.add('hidden');
+      answerSection.classList.remove('hidden');
+      answerText.innerHTML = '<p class="text-zinc-400">Searching indexed documents...</p>';
+      sourcesList.innerHTML = '';
+      sourcesWrap.classList.add('hidden');
+      metaBadge.textContent = 'Retrieving';
+
+      let rawAnswer = '';
+      const reqStart = performance.now();
+      let ttftMs = null;
+
+      try {
+        const res = await fetch(`${API_BASE}/chat/stream`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query,
+            top_k: 3,
+            source_filter: docFilter.value || null
+          })
         });
-
-        function escapeHtml(text) {
-            const map = {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            };
-            return text.replace(/[&<>"']/g, m => map[m]);
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || `HTTP ${res.status}`);
         }
 
-        // Focus input on load
-        input.focus();
-    </script>
-</body>
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
 
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            const payload = JSON.parse(line.slice(6));
+            if (payload.type === 'sources') {
+              renderSources(payload.sources);
+              metaBadge.textContent = 'Streaming';
+            } else if (payload.type === 'token') {
+              if (ttftMs === null) ttftMs = Math.round(performance.now() - reqStart);
+              rawAnswer += payload.token;
+              answerText.innerHTML = renderAnswer(rawAnswer);
+            } else if (payload.type === 'done') {
+              metaBadge.textContent = payload.cached
+                ? `Cached · ${payload.latency_ms} ms`
+                : `TTFT ${ttftMs ?? payload.latency_ms} ms · Total ${payload.latency_ms} ms`;
+            } else if (payload.type === 'error') {
+              answerText.innerHTML = `<p class="text-rose-600">${escapeHtml(payload.message)}</p>`;
+            }
+          }
+        }
+      } catch (err) {
+        answerText.innerHTML = `<p class="text-rose-600">Error: ${escapeHtml(err.message)}</p>`;
+        metaBadge.textContent = 'Failed';
+      } finally {
+        askBtn.disabled = false;
+      }
+    });
+
+    loadMeta();
+  </script>
+</body>
 </html>

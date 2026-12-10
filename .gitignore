@@ -1,35 +1,10 @@
-﻿# Python
 __pycache__/
 *.py[cod]
-*.class
-*.so
-.Python
-
-# Virtual environments
+.venv/
 venv/
-ENV/
-env/
-
-# Environment files
 .env
-.env.local
-.env.*.local
-
-# IDE/editor files
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS files
+.pytest_cache/
+data/uploads/
 .DS_Store
-Thumbs.db
 
-# Node
-node_modules/
-
-# Project data
-data/raw/*.pdf
-
-# Optional local vector DB storage
-# db/
+.vscode/
