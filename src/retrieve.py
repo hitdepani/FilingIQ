@@ -64,6 +64,7 @@ class RAGEngine:
         self._docs: list[dict[str, Any]] = []
         self._bm25: BM25Okapi | None = None
         self.rebuild_bm25()
+        self._protected_docs: set[str] = set(self.list_documents())
 
     def rebuild_bm25(self) -> int:
         data = self.collection.get(include=["documents", "metadatas"])
@@ -107,7 +108,18 @@ class RAGEngine:
         )
         self.rebuild_bm25()
         return len(records)
+    def protected_documents(self) -> set[str]:
+        return set(self._protected_docs)
 
+    def delete_document(self, source_label: str) -> int:
+        if source_label in self._protected_docs:
+            raise PermissionError("Built-in sample documents cannot be deleted.")
+        ids = [d["id"] for d in self._docs if d["source"] == source_label]
+        if not ids:
+            return 0
+        self.collection.delete(ids=ids)
+        self.rebuild_bm25()
+        return len(ids)
     def search(
         self,
         query: str,

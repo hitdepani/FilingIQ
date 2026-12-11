@@ -121,7 +121,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=config.CORS_ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -175,9 +175,31 @@ def health():
 @app.get("/documents")
 def list_documents():
     engine = _get_engine()
-    return {"documents": engine.list_documents(), "total_chunks": engine.total_chunks()}
+    docs = engine.list_documents()
+    protected = engine.protected_documents() if hasattr(engine, "protected_documents") else set()
+    return {
+        "documents": docs,
+        "removable": [d for d in docs if d not in protected],
+        "total_chunks": engine.total_chunks(),
+    }
 
 
+@app.delete("/documents/{source_label:path}")
+def delete_document(request: Request, source_label: str):
+    rate_limiter.check(request.client.host if request.client else "unknown")
+    engine = _get_engine()
+    try:
+        removed = engine.delete_document(source_label)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    if removed == 0:
+        raise HTTPException(status_code=404, detail="Document not found.")
+    query_cache.clear()
+    return {
+        "deleted": source_label,
+        "chunks_removed": removed,
+        "total_chunks": engine.total_chunks(),
+    }
 @app.post("/upload", response_model=UploadResponse)
 async def upload_pdf(request: Request, file: UploadFile = File(...)):
     rate_limiter.check(request.client.host if request.client else "unknown")

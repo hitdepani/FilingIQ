@@ -158,6 +158,22 @@
       gap: 6px;
       font-weight: 500;
     }
+    .remove-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--red);
+      background: transparent;
+      border: 1px solid #FECACA;
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      display: none;
+      transition: background 0.12s ease;
+    }
+    .remove-btn:hover { background: #FEF2F2; }
+    .remove-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .remove-btn.visible { display: inline-flex; align-items: center; }
     input[type="file"] { display: none; }
 
     .ask-btn {
@@ -387,6 +403,7 @@
           <select id="docFilter" aria-label="Filter by document">
             <option value="">All documents</option>
           </select>
+          <button class="remove-btn" id="removeDocBtn" type="button">Remove</button>
           <label class="upload-btn" for="pdfInput">
             <span>↑ Upload PDF</span>
           </label>
@@ -420,6 +437,7 @@
   <script>
     const queryInput = document.getElementById('queryInput');
     const docFilter = document.getElementById('docFilter');
+    const removeDocBtn = document.getElementById('removeDocBtn');
     const pdfInput = document.getElementById('pdfInput');
     const askBtn = document.getElementById('askBtn');
     const uploadNote = document.getElementById('uploadNote');
@@ -432,12 +450,22 @@
     const statusDot = document.getElementById('statusDot');
     const statusText = document.getElementById('statusText');
 
+    let removableDocs = new Set();
+
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function formatTime(ms) {
+      return ms >= 1000 ? `${(ms / 1000).toFixed(2)}s` : `${ms} ms`;
+    }
+
+    function syncRemoveBtn() {
+      removeDocBtn.classList.toggle('visible', removableDocs.has(docFilter.value));
     }
 
     function renderMarkdownWithMath(raw) {
@@ -495,7 +523,8 @@
         statusDot.classList.remove('err');
         statusText.textContent = `${Number(health.chunks_indexed || 0).toLocaleString()} chunks · ${health.documents || 0} docs`;
 
-        const current = selectDoc ?? docFilter.value;
+        removableDocs = new Set(docs.removable || []);
+        const current = selectDoc !== null ? selectDoc : docFilter.value;
         docFilter.innerHTML = '<option value="">All documents</option>';
         (docs.documents || []).forEach(name => {
           const opt = document.createElement('option');
@@ -503,7 +532,8 @@
           opt.textContent = name;
           docFilter.appendChild(opt);
         });
-        if (current) docFilter.value = current;
+        docFilter.value = current || '';
+        syncRemoveBtn();
       } catch (e) {
         statusDot.classList.add('err');
         statusText.textContent = 'Offline';
@@ -588,8 +618,8 @@
             } else if (payload.type === 'done') {
               const total = Math.round(performance.now() - t0);
               metricsText.textContent = payload.cached
-                ? `Cached · ${payload.latency_ms} ms`
-                : `TTFT ${ttft ?? total} ms · Total ${total} ms`;
+                ? `Cached · ${formatTime(payload.latency_ms)}`
+                : `TTFT ${formatTime(ttft ?? total)} · Total ${formatTime(total)}`;
             } else if (payload.type === 'error') {
               throw new Error(payload.message || 'Streaming error');
             }
@@ -625,6 +655,28 @@
         uploadNote.textContent = `Upload error: ${err.message}`;
       } finally {
         pdfInput.value = '';
+      }
+    });
+
+    docFilter.addEventListener('change', syncRemoveBtn);
+
+    removeDocBtn.addEventListener('click', async () => {
+      const name = docFilter.value;
+      if (!name || !removableDocs.has(name)) return;
+      removeDocBtn.disabled = true;
+      try {
+        const res = await fetch(`/documents/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Delete failed');
+        window.umami?.track('pdf_removed');
+        uploadNote.classList.remove('err');
+        uploadNote.textContent = `Removed "${name}" (-${data.chunks_removed} chunks).`;
+        await loadMeta('');
+      } catch (err) {
+        uploadNote.classList.add('err');
+        uploadNote.textContent = `Remove error: ${err.message}`;
+      } finally {
+        removeDocBtn.disabled = false;
       }
     });
 
