@@ -1,11 +1,11 @@
 <div align="center">
 
 <!-- Animated Banner -->
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6366f1,50:8b5cf6,100:ec4899&height=200&section=header&text=FilingIQ&fontSize=80&fontAlignY=35&animation=fadeIn&fontColor=ffffff&desc=Hybrid%20RAG%20for%20Indian%20Company%20Filings%20%26%20Private%20PDFs&descAlignY=55&descSize=20&descColor=e0e7ff" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6366f1,50:8b5cf6,100:ec4899&height=200&section=header&text=FilingIQ&fontSize=80&fontAlignY=35&animation=fadeIn&fontColor=ffffff&desc=Hybrid%20RAG%20for%20Indian%20Company%20Filings%20and%20PDFs&descAlignY=55&descSize=20&descColor=e0e7ff" width="100%"/>
 
 <!-- Animated Typing SVG -->
 <a href="https://filingiq.hitdepani.cv">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=21&duration=3000&pause=1000&color=818CF8&center=true&vCenter=true&multiline=true&width=760&height=80&lines=Ask+any+question+about+Indian+company+filings+%F0%9F%93%84;Upload+your+own+PDFs+with+private+session+isolation+%F0%9F%94%92;Sub-second+SSE+streaming+%2B+0.733+MRR%403+hybrid+retrieval+%E2%9A%A1" alt="Typing SVG" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=19&duration=3000&pause=1000&color=818CF8&center=true&vCenter=true&multiline=true&width=760&height=110&lines=Ask+any+question+about+Indian+company+filings+%F0%9F%93%84;Upload+your+own+PDFs+with+private+session+isolation+%F0%9F%94%92;Sub-second+SSE+streaming+%2B+0.733+MRR%403+hybrid+retrieval+%E2%9A%A1" alt="Typing SVG" />
 </a>
 
 <br/>
@@ -194,14 +194,14 @@ Evaluated with `python -m eval.evaluate_rag` across **10 domain-specific filing 
 
 | Layer | Technology | Purpose |
 |:---|:---|:---|
-| 🌐 **API & Streaming** | [https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white] [https://img.shields.io/badge/Uvicorn-499848?style=flat&logo=gunicorn&logoColor=white] | Async REST endpoints, SSE token streaming, Pydantic validation |
-| 🗄️ **Vector Store** | [https://img.shields.io/badge/ChromaDB-FF6B6B?style=flat&logo=databricks&logoColor=white] | Persistent local cosine-similarity vector store (`./db/`) |
-| 🧬 **Embeddings & Rerank** | [https://img.shields.io/badge/Sentence--Transformers-FFD21E?style=flat&logo=huggingface&logoColor=black] | `all-MiniLM-L6-v2` (384-dim) + `ms-marco-MiniLM-L-6-v2` cross-encoder |
+| 🌐 **API & Streaming** | <img src="https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white"/> <img src="https://img.shields.io/badge/Uvicorn-499848?style=flat&logo=gunicorn&logoColor=white"/> | Async REST endpoints, SSE token streaming, Pydantic validation |
+| 🗄️ **Vector Store** | <img src="https://img.shields.io/badge/ChromaDB-FF6B6B?style=flat&logo=databricks&logoColor=white"/> | Persistent local cosine-similarity vector store (`./db/`) |
+| 🧬 **Embeddings & Rerank** | <img src="https://img.shields.io/badge/Sentence--Transformers-FFD21E?style=flat&logo=huggingface&logoColor=black"/> | `all-MiniLM-L6-v2` (384-dim) + `ms-marco-MiniLM-L-6-v2` cross-encoder |
 | 🔠 **Lexical Search** | `rank-bm25` | BM25Okapi sparse retrieval fused via Reciprocal Rank Fusion |
-| ⚡ **LLM Inference** | [https://img.shields.io/badge/Groq-F97316?style=flat&logo=lightning&logoColor=white] | `openai/gpt-oss-20b` low-latency reasoning & citation synthesis |
+| ⚡ **LLM Inference** | <img src="https://img.shields.io/badge/Groq-F97316?style=flat&logo=lightning&logoColor=white"/> | `openai/gpt-oss-20b` low-latency reasoning & citation synthesis |
 | 📄 **PDF Pipeline** | `PyMuPDF (fitz)` | Fast block-level extraction, header/footer stripping, chunking |
-| 🎨 **Frontend** | [https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white] [https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black] | Vanilla SPA with SSE reader, Marked, DOMPurify, KaTeX, Umami |
-| ☁️ **Cloud & DevOps** | [https://img.shields.io/badge/Oracle%20Cloud-F80000?style=flat&logo=oracle&logoColor=white] [https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white] [https://img.shields.io/badge/Caddy-1F88C0?style=flat&logo=caddy&logoColor=white] | Always Free ARM64 VM (2 OCPU, 12 GB RAM), Auto-TLS, GitHub Actions CI |
+| 🎨 **Frontend** | <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white"/> <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black"/> | Vanilla SPA with SSE reader, Marked, DOMPurify, KaTeX, Umami |
+| ☁️ **Cloud & DevOps** | <img src="https://img.shields.io/badge/Oracle%20Cloud-F80000?style=flat&logo=oracle&logoColor=white"/> <img src="https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white"/> <img src="https://img.shields.io/badge/Caddy-1F88C0?style=flat&logo=caddy&logoColor=white"/> | Always Free ARM64 VM (2 OCPU, 12 GB RAM), Auto-TLS, GitHub Actions CI |
 
 </div>
 
@@ -321,7 +321,7 @@ FilingIQ/
 ### Option 1 — Run with Docker (Recommended)
 
 ```bash
-git clone [https://github.com/hitdepani/FilingIQ.git](https://github.com/hitdepani/FilingIQ.git)
+git clone https://github.com/hitdepani/FilingIQ.git
 cd FilingIQ
 
 echo "GROQ_API_KEY=your_groq_api_key_here" > .env
@@ -336,7 +336,7 @@ Open **http://localhost:7860** — FastAPI serves both the UI and API on port `7
 ### Option 2 — Local Development
 
 ```bash
-git clone [https://github.com/hitdepani/FilingIQ.git](https://github.com/hitdepani/FilingIQ.git)
+git clone https://github.com/hitdepani/FilingIQ.git
 cd FilingIQ
 
 python -m venv .venv
@@ -391,9 +391,9 @@ This project is licensed under the **MIT License** — use it, extend it, ship i
 
 **Built with ❤️ by [Hit Depani](https://github.com/hitdepani)**
 
-[[https://img.shields.io/badge/Live%20App-filingiq.hitdepani.cv-18181B?style=for-the-badge&logo=googlechrome&logoColor=22C55E]](https://filingiq.hitdepani.cv)
-[[https://img.shields.io/badge/GitHub-hitdepani-181717?style=for-the-badge&logo=github&logoColor=white]](https://github.com/hitdepani)
-[[https://img.shields.io/badge/LinkedIn-Hit%20Depani-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white]](https://www.linkedin.com/in/hit-depani-3b0698367/)
+[<a href="https://filingiq.hitdepani.cv"><img src="https://img.shields.io/badge/Live%20App-filingiq.hitdepani.cv-18181B?style=for-the-badge&logo=googlechrome&logoColor=22C55E"/></a>](https://filingiq.hitdepani.cv)
+[<a href="https://github.com/hitdepani"><img src="https://img.shields.io/badge/GitHub-hitdepani-181717?style=for-the-badge&logo=github&logoColor=white"/></a>](https://github.com/hitdepani)
+[<a href="https://www.linkedin.com/in/hit-depani-3b0698367/"><img src="https://img.shields.io/badge/LinkedIn-Hit%20Depani-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white"/></a>](https://www.linkedin.com/in/hit-depani-3b0698367/)
 
 <br/>
 
@@ -401,7 +401,7 @@ This project is licensed under the **MIT License** — use it, extend it, ship i
 
 <br/>
 
-[https://visitor-badge.laobi.icu/badge?page_id=hitdepani.filingiq&left_color=6366f1&right_color=ec4899]
+<img src="https://visitor-badge.laobi.icu/badge?page_id=hitdepani.filingiq&left_color=6366f1&right_color=ec4899"/>
 ⭐ **Star this repo if FilingIQ helped you!** ⭐
 
 </div>
