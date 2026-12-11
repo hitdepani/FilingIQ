@@ -58,12 +58,7 @@
       font-size: 15px;
       letter-spacing: -0.01em;
     }
-    .brand-icon {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      display: block;
-    }
+    .brand-icon { width: 22px; height: 22px; border-radius: 6px; display: block; }
     .status {
       display: flex;
       align-items: center;
@@ -72,32 +67,12 @@
       font-size: 12px;
       color: var(--muted);
     }
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      flex-shrink: 0;
-    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
     .dot.err { background: var(--red); }
 
-    main {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 44px 20px 80px;
-    }
-    .hero h1 {
-      font-size: 28px;
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      line-height: 1.2;
-      margin-bottom: 6px;
-    }
-    .hero p {
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 24px;
-    }
+    main { max-width: 780px; margin: 0 auto; padding: 44px 20px 80px; }
+    .hero h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 6px; }
+    .hero p { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
 
     .composer {
       background: var(--surface);
@@ -109,67 +84,31 @@
     }
     .composer:focus-within { border-color: var(--border-strong); }
     textarea {
-      width: 100%;
-      border: none;
-      outline: none;
-      resize: none;
-      font-family: inherit;
-      font-size: 15px;
-      color: var(--ink);
-      background: transparent;
-      min-height: 56px;
-      max-height: 180px;
-      line-height: 1.5;
+      width: 100%; border: none; outline: none; resize: none;
+      font-family: inherit; font-size: 15px; color: var(--ink);
+      background: transparent; min-height: 56px; max-height: 180px; line-height: 1.5;
     }
     textarea::placeholder { color: #A1A1AA; }
 
     .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 10px;
-      margin-top: 6px;
-      border-top: 1px solid var(--subtle);
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding-top: 10px; margin-top: 6px;
+      border-top: 1px solid var(--subtle); flex-wrap: wrap;
     }
-    .toolbar-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .toolbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     select, .upload-btn {
-      font-family: inherit;
-      font-size: 13px;
-      color: var(--ink);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      cursor: pointer;
+      font-family: inherit; font-size: 13px; color: var(--ink);
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; cursor: pointer;
       transition: background 0.12s ease, border-color 0.12s ease;
     }
     select { max-width: 220px; }
     select:hover, .upload-btn:hover { background: var(--subtle); border-color: var(--border-strong); }
-    .upload-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 500;
-    }
+    .upload-btn { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
     .remove-btn {
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--red);
-      background: transparent;
-      border: 1px solid #FECACA;
-      border-radius: 8px;
-      padding: 6px 10px;
-      cursor: pointer;
-      display: none;
-      transition: background 0.12s ease;
+      font-family: inherit; font-size: 12.5px; font-weight: 500; color: var(--red);
+      background: transparent; border: 1px solid #FECACA; border-radius: 8px;
+      padding: 6px 10px; cursor: pointer; display: none; transition: background 0.12s ease;
     }
     .remove-btn:hover { background: #FEF2F2; }
     .remove-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -177,192 +116,75 @@
     input[type="file"] { display: none; }
 
     .ask-btn {
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      color: #FFFFFF;
-      background: var(--ink);
-      border: none;
-      border-radius: 8px;
-      padding: 7px 15px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      font-family: inherit; font-size: 13px; font-weight: 500; color: #FFFFFF;
+      background: var(--ink); border: none; border-radius: 8px; padding: 7px 15px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
       transition: opacity 0.12s ease;
     }
     .ask-btn:hover { opacity: 0.88; }
     .ask-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .upload-note {
-      margin-top: 10px;
-      font-size: 12.5px;
-      color: var(--muted);
-      min-height: 18px;
-    }
+    .upload-note { margin-top: 10px; font-size: 12.5px; color: var(--muted); min-height: 18px; }
     .upload-note.err { color: var(--red); }
 
-    .starters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
+    .starters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .starter {
-      font-family: inherit;
-      font-size: 13px;
-      color: #3F3F46;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 13px;
-      cursor: pointer;
+      font-family: inherit; font-size: 13px; color: #3F3F46;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 13px; cursor: pointer;
       transition: border-color 0.12s ease, background 0.12s ease;
     }
     .starter:hover { border-color: var(--border-strong); background: var(--subtle); }
 
-    .result {
-      margin-top: 32px;
-      display: none;
-    }
+    .result { margin-top: 32px; display: none; }
     .result.visible { display: block; }
     .result-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
     }
-    .result-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .metrics {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
-      color: var(--muted);
-    }
+    .result-label { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .metrics { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--muted); }
 
-    .answer {
-      font-size: 15px;
-      line-height: 1.7;
-      color: var(--ink);
-      overflow-wrap: break-word;
-    }
+    .answer { font-size: 15px; line-height: 1.7; color: var(--ink); overflow-wrap: break-word; }
     .answer p { margin-bottom: 12px; }
     .answer p:last-child { margin-bottom: 0; }
     .answer ul, .answer ol { margin: 8px 0 12px 20px; }
     .answer li { margin-bottom: 5px; }
-    .answer h1, .answer h2, .answer h3 {
-      font-size: 16px;
-      font-weight: 600;
-      margin: 16px 0 8px;
-    }
+    .answer h1, .answer h2, .answer h3 { font-size: 16px; font-weight: 600; margin: 16px 0 8px; }
     .answer code {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      background: var(--subtle);
-      padding: 1px 5px;
-      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace; font-size: 13px;
+      background: var(--subtle); padding: 1px 5px; border-radius: 4px;
     }
     .answer pre {
-      background: var(--subtle);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      overflow-x: auto;
-      margin: 10px 0;
+      background: var(--subtle); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; overflow-x: auto; margin: 10px 0;
     }
     .answer pre code { background: none; padding: 0; }
     .answer table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 12px 0;
-      font-size: 13.5px;
-      display: block;
-      overflow-x: auto;
+      width: 100%; border-collapse: collapse; margin: 12px 0;
+      font-size: 13.5px; display: block; overflow-x: auto;
     }
-    .answer th, .answer td {
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      text-align: left;
-    }
+    .answer th, .answer td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
     .answer th { background: var(--subtle); font-weight: 600; }
-    .answer .katex-display {
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 6px 0;
-      margin: 10px 0;
-    }
+    .answer .katex-display { overflow-x: auto; overflow-y: hidden; padding: 6px 0; margin: 10px 0; }
     .cite {
-      display: inline-block;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 500;
-      color: #3F3F46;
-      background: var(--subtle);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 0 5px;
-      margin: 0 1px;
-      vertical-align: 1px;
-      line-height: 1.5;
+      display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      font-weight: 500; color: #3F3F46; background: var(--subtle);
+      border: 1px solid var(--border); border-radius: 4px; padding: 0 5px;
+      margin: 0 1px; vertical-align: 1px; line-height: 1.5;
     }
 
     .sources-wrap { margin-top: 28px; }
-    .sources-title {
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .sources-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-    }
-    .source-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .source-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .source-name {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12.5px;
-      font-weight: 600;
-      min-width: 0;
-    }
-    .source-name span:last-child {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .source-meta {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
+    .sources-title { font-size: 12.5px; font-weight: 500; color: var(--muted); margin-bottom: 10px; }
+    .sources-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .source-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .source-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .source-name { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; min-width: 0; }
+    .source-name span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .source-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); flex-shrink: 0; }
     .source-text {
-      font-size: 12.5px;
-      color: #52525B;
-      line-height: 1.5;
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      font-size: 12.5px; color: #52525B; line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
     }
 
     @media (max-width: 560px) {
@@ -450,6 +272,18 @@
     const statusDot = document.getElementById('statusDot');
     const statusText = document.getElementById('statusText');
 
+    // Private per-browser session ID so uploads are isolated per user/device
+    function getSessionId() {
+      let sid = localStorage.getItem('filingiq_session_id');
+      if (!sid) {
+        sid = (crypto.randomUUID ? crypto.randomUUID() : `s_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
+        localStorage.setItem('filingiq_session_id', sid);
+      }
+      return sid;
+    }
+    const SESSION_ID = getSessionId();
+    const sessionHeaders = (extra = {}) => ({ 'X-Session-ID': SESSION_ID, ...extra });
+
     let removableDocs = new Set();
 
     function escapeHtml(str) {
@@ -476,13 +310,12 @@
         return `@@MATH_TOKEN_${idx}@@`;
       };
 
-      // Protect display & inline LaTeX before marked parses backslashes
       let protectedText = raw
         .replace(/\$\$([\s\S]+?)\$\$/g, (_, e) => storeMath(e, true))
         .replace(/\\\[([\s\S]+?)\\\]/g, (_, e) => storeMath(e, true))
         .replace(/\\\(([\s\S]+?)\\\)/g, (_, e) => storeMath(e, false))
         .replace(/(^|[^\w\\])\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (m, pre, e) => {
-          if (/^\d[\d,.]*$/.test(e.trim())) return m; // keep currency like $100
+          if (/^\d[\d,.]*$/.test(e.trim())) return m;
           return pre + storeMath(e, false);
         });
 
@@ -494,7 +327,6 @@
         html = DOMPurify.sanitize(html);
       }
 
-      // Restore math blocks via KaTeX
       html = html.replace(/@@MATH_TOKEN_(\d+)@@/g, (_, i) => {
         const item = mathBlocks[Number(i)];
         if (!item) return '';
@@ -509,14 +341,16 @@
         return `<code>${escapeHtml(item.expr)}</code>`;
       });
 
-      // Style inline citations [1], [2], 【3】
       html = html.replace(/(?:\[|【)(\d{1,2})(?:\]|】)/g, '<span class="cite">$1</span>');
       return html;
     }
 
     async function loadMeta(selectDoc = null) {
       try {
-        const [hRes, dRes] = await Promise.all([fetch('/health'), fetch('/documents')]);
+        const [hRes, dRes] = await Promise.all([
+          fetch('/health', { headers: sessionHeaders() }),
+          fetch('/documents', { headers: sessionHeaders() }),
+        ]);
         const health = await hRes.json();
         const docs = await dRes.json();
 
@@ -547,7 +381,7 @@
       }
       sourcesWrap.style.display = 'block';
       sourcesGrid.innerHTML = sources.map((s, i) => {
-        const pct = Math.max(0, Math.min(100, Math.round((1 / (1 + Math.exp(-(s.score || 0)))) * 100)));
+        const pct = Math.max(0, Math.min(100, Math.round((s.score || 0) * 100)));
         return `
           <div class="source-card">
             <div class="source-head">
@@ -584,7 +418,7 @@
       try {
         const res = await fetch('/chat/stream', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: sessionHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ query, source_filter: sourceFilter }),
         });
 
@@ -643,12 +477,12 @@
       form.append('file', file);
 
       try {
-        const res = await fetch('/upload', { method: 'POST', body: form });
+        const res = await fetch('/upload', { method: 'POST', headers: sessionHeaders(), body: form });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Upload failed');
 
         window.umami?.track('pdf_uploaded', { chunks: data.chunks_indexed });
-        uploadNote.textContent = `Indexed "${data.source_label}" (+${data.chunks_indexed} chunks). Filter set to this document.`;
+        uploadNote.textContent = `Indexed "${data.source_label}" (+${data.chunks_indexed} chunks). Private to this browser.`;
         await loadMeta(data.source_label);
       } catch (err) {
         uploadNote.classList.add('err');
@@ -665,7 +499,10 @@
       if (!name || !removableDocs.has(name)) return;
       removeDocBtn.disabled = true;
       try {
-        const res = await fetch(`/documents/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        const res = await fetch(`/documents/${encodeURIComponent(name)}`, {
+          method: 'DELETE',
+          headers: sessionHeaders(),
+        });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Delete failed');
         window.umami?.track('pdf_removed');

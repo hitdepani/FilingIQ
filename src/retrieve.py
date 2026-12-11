@@ -3,7 +3,7 @@ Hybrid Retrieval + Cross-Encoder Reranking + Streaming LLM Generation engine.
 Supports:
 - BM25 lexical search + ChromaDB dense vector search (Reciprocal Rank Fusion)
 - Cross-Encoder reranking (ms-marco-MiniLM-L-6-v2)
-- Dynamic PDF indexing at runtime (POST /upload)
+- Session-isolated dynamic PDF indexing & deletion (POST /upload, DELETE /documents)
 - Both blocking and SSE streaming generation via Groq or NVIDIA NIM
 """
 
@@ -64,7 +64,6 @@ class RAGEngine:
         self._docs: list[dict[str, Any]] = []
         self._bm25: BM25Okapi | None = None
         self.rebuild_bm25()
-        self._protected_docs: set[str] = set(self.list_documents())
 
     def rebuild_bm25(self) -> int:
         data = self.collection.get(include=["documents", "metadatas"])
@@ -79,7 +78,8 @@ class RAGEngine:
             m = meta or {}
             src = str(m.get("source") or m.get("company") or m.get("filename") or "Document")
             page = int(m.get("page") or m.get("page_number") or 1)
-            self._docs.append({"id": cid, "text": text, "source": src, "page": page})
+            sid = str(m.get("session_id") or "public")
+            self._docs.append({"id": cid, "text": text, "source": src, "page": page, "session_id": sid})
 
         if self._docs:
             tokenized = [_tokenize(d["text"]) for d in self._docs]
@@ -88,44 +88,62 @@ class RAGEngine:
             self._bm25 = None
         return len(self._docs)
 
-    def list_documents(self) -> list[str]:
-        return sorted({d["source"] for d in self._docs})
+    def _is_visible(self, doc: dict[str, Any], session_id: str | None) -> bool:
+        sid = doc.get("session_id", "public")
+        return sid == "public" or (bool(session_id) and sid == session_id)
 
-    def total_chunks(self) -> int:
-        return len(self._docs)
+    def list_documents(self, session_id: str | None = None) -> list[str]:
+        return sorted({d["source"] for d in self._docs if self._is_visible(d, session_id)})
 
-    def index_pdf(self, pdf_path: Path, source_label: str) -> int:
+    def removable_documents(self, session_id: str | None = None) -> list[str]:
+        if not session_id or session_id == "public":
+            return []
+        return sorted({d["source"] for d in self._docs if d.get("session_id") == session_id})
+
+    def total_chunks(self, session_id: str | None = None) -> int:
+        return sum(1 for d in self._docs if self._is_visible(d, session_id))
+
+    def index_pdf(self, pdf_path: Path, source_label: str, session_id: str = "public") -> int:
         records = extract_pdf_chunks(pdf_path, source_label=source_label)
         if not records:
             return 0
         texts = [r["text"] for r in records]
         embeddings = self.embedder.encode(texts, show_progress_bar=False).tolist()
+        prefix = f"{session_id[:16]}_" if session_id and session_id != "public" else ""
+        ids = [f"{prefix}{r['id']}" for r in records]
+        metadatas = [{**r["metadata"], "session_id": session_id or "public"} for r in records]
         self.collection.upsert(
-            ids=[r["id"] for r in records],
+            ids=ids,
             documents=texts,
-            metadatas=[r["metadata"] for r in records],
+            metadatas=metadatas,
             embeddings=embeddings,
         )
         self.rebuild_bm25()
         return len(records)
-    def protected_documents(self) -> set[str]:
-        return set(self._protected_docs)
 
-    def delete_document(self, source_label: str) -> int:
-        if source_label in self._protected_docs:
+    def delete_document(self, source_label: str, session_id: str = "public") -> int:
+        if not session_id or session_id == "public":
             raise PermissionError("Built-in sample documents cannot be deleted.")
-        ids = [d["id"] for d in self._docs if d["source"] == source_label]
+        ids = [
+            d["id"]
+            for d in self._docs
+            if d["source"] == source_label and d.get("session_id") == session_id
+        ]
         if not ids:
+            if any(d["source"] == source_label and d.get("session_id") == "public" for d in self._docs):
+                raise PermissionError("Built-in sample documents cannot be deleted.")
             return 0
         self.collection.delete(ids=ids)
         self.rebuild_bm25()
         return len(ids)
+
     def search(
         self,
         query: str,
         top_k: int = config.TOP_K_RERANK,
         source_filter: str | None = None,
         mode: str = "hybrid_rerank",
+        session_id: str | None = None,
     ) -> list[RetrievedChunk]:
         """
         mode: 'bm25' | 'dense' | 'hybrid' | 'hybrid_rerank'
@@ -145,6 +163,8 @@ class RAGEngine:
             rank = 1
             for idx in scored_indices:
                 doc = self._docs[idx]
+                if not self._is_visible(doc, session_id):
+                    continue
                 if source_filter and doc["source"] != source_filter:
                     continue
                 if scores[idx] <= 0 and rank > top_k:
@@ -157,13 +177,13 @@ class RAGEngine:
         # 2. Dense Vector Search (ChromaDB)
         if mode in ("dense", "hybrid", "hybrid_rerank"):
             q_emb = self.embedder.encode([query], show_progress_bar=False).tolist()
-            n_fetch = min(config.TOP_K_RETRIEVAL * (3 if source_filter else 1), len(self._docs))
+            n_fetch = min(config.TOP_K_RETRIEVAL * (4 if source_filter else 2), len(self._docs))
             res = self.collection.query(query_embeddings=q_emb, n_results=max(1, n_fetch))
             found_ids = (res.get("ids") or [[]])[0]
             rank = 1
             for cid in found_ids:
                 doc = by_id.get(cid)
-                if not doc:
+                if not doc or not self._is_visible(doc, session_id):
                     continue
                 if source_filter and doc["source"] != source_filter:
                     continue

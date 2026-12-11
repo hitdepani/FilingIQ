@@ -2,12 +2,13 @@
 FilingIQ FastAPI backend:
 - Lifespan-managed RAG engine (no deprecated on_event)
 - Blocking (/query, /chat) and SSE Streaming (/chat/stream) endpoints
-- Dynamic PDF upload & indexing (/upload) + document list (/documents)
+- Session-isolated PDF upload & deletion (/upload, /documents)
 - In-memory TTL query cache + per-IP rate limiter (0 Rs infrastructure)
 """
 
 from __future__ import annotations
 
+import inspect
 import json
 import re
 import time
@@ -133,9 +134,21 @@ def _get_engine():
     return engine
 
 
-def _cache_key(req: QueryRequest) -> str:
+def _get_session_id(request: Request) -> str:
+    raw = (request.headers.get("X-Session-ID") or "").strip()
+    clean = re.sub(r"[^a-zA-Z0-9_-]", "", raw)[:48]
+    return clean or "public"
+
+
+def _call_with_session(fn, *args, session_id: str, **kwargs):
+    if "session_id" in inspect.signature(fn).parameters:
+        kwargs["session_id"] = session_id
+    return fn(*args, **kwargs)
+
+
+def _cache_key(req: QueryRequest, session_id: str) -> str:
     norm = re.sub(r"\s+", " ", req.query.strip().lower())
-    return f"{norm}|{req.top_k}|{req.source_filter or ''}"
+    return f"{session_id}|{norm}|{req.top_k}|{req.source_filter or ''}"
 
 
 def _format_sources(chunks: list[Any]) -> list[SourceOut]:
@@ -161,26 +174,32 @@ def serve_frontend():
 
 
 @app.get("/health")
-def health():
+def health(request: Request):
     engine = getattr(app.state, "engine", None)
+    sid = _get_session_id(request)
     return {
         "status": "ok",
         "provider": config.LLM_PROVIDER,
         "model": config.LLM_MODEL,
-        "chunks_indexed": engine.total_chunks() if engine else 0,
-        "documents": len(engine.list_documents()) if engine else 0,
+        "chunks_indexed": _call_with_session(engine.total_chunks, session_id=sid) if engine else 0,
+        "documents": len(_call_with_session(engine.list_documents, session_id=sid)) if engine else 0,
     }
 
 
 @app.get("/documents")
-def list_documents():
+def list_documents(request: Request):
     engine = _get_engine()
-    docs = engine.list_documents()
-    protected = engine.protected_documents() if hasattr(engine, "protected_documents") else set()
+    sid = _get_session_id(request)
+    docs = _call_with_session(engine.list_documents, session_id=sid)
+    removable = (
+        _call_with_session(engine.removable_documents, session_id=sid)
+        if hasattr(engine, "removable_documents")
+        else []
+    )
     return {
         "documents": docs,
-        "removable": [d for d in docs if d not in protected],
-        "total_chunks": engine.total_chunks(),
+        "removable": removable,
+        "total_chunks": _call_with_session(engine.total_chunks, session_id=sid),
     }
 
 
@@ -188,8 +207,9 @@ def list_documents():
 def delete_document(request: Request, source_label: str):
     rate_limiter.check(request.client.host if request.client else "unknown")
     engine = _get_engine()
+    sid = _get_session_id(request)
     try:
-        removed = engine.delete_document(source_label)
+        removed = _call_with_session(engine.delete_document, source_label, session_id=sid)
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc))
     if removed == 0:
@@ -198,8 +218,10 @@ def delete_document(request: Request, source_label: str):
     return {
         "deleted": source_label,
         "chunks_removed": removed,
-        "total_chunks": engine.total_chunks(),
+        "total_chunks": _call_with_session(engine.total_chunks, session_id=sid),
     }
+
+
 @app.post("/upload", response_model=UploadResponse)
 async def upload_pdf(request: Request, file: UploadFile = File(...)):
     rate_limiter.check(request.client.host if request.client else "unknown")
@@ -213,14 +235,19 @@ async def upload_pdf(request: Request, file: UploadFile = File(...)):
     if not raw_bytes.startswith(b"%PDF"):
         raise HTTPException(status_code=400, detail="Invalid PDF file header.")
 
+    sid = _get_session_id(request)
     safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", Path(file.filename).name)
     config.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-    saved_path = config.UPLOAD_DIR / safe_name
+    saved_path = config.UPLOAD_DIR / f"{sid[:12]}_{safe_name}"
     saved_path.write_bytes(raw_bytes)
 
     label = Path(safe_name).stem.replace("_", " ")
     engine = _get_engine()
-    chunks_added = engine.index_pdf(saved_path, source_label=label)
+    try:
+        chunks_added = _call_with_session(engine.index_pdf, saved_path, source_label=label, session_id=sid)
+    finally:
+        saved_path.unlink(missing_ok=True)
+
     if chunks_added == 0:
         raise HTTPException(status_code=400, detail="Could not extract readable text from this PDF.")
 
@@ -229,7 +256,7 @@ async def upload_pdf(request: Request, file: UploadFile = File(...)):
         filename=safe_name,
         source_label=label,
         chunks_indexed=chunks_added,
-        total_chunks=engine.total_chunks(),
+        total_chunks=_call_with_session(engine.total_chunks, session_id=sid),
     )
 
 
@@ -238,8 +265,9 @@ async def upload_pdf(request: Request, file: UploadFile = File(...)):
 def query_documents(request: Request, req: QueryRequest):
     rate_limiter.check(request.client.host if request.client else "unknown")
     start = time.perf_counter()
+    sid = _get_session_id(request)
 
-    ckey = _cache_key(req)
+    ckey = _cache_key(req, sid)
     cached_resp = query_cache.get(ckey)
     if cached_resp is not None:
         return QueryResponse(
@@ -247,7 +275,9 @@ def query_documents(request: Request, req: QueryRequest):
         )
 
     engine = _get_engine()
-    chunks = engine.search(req.query, top_k=req.top_k, source_filter=req.source_filter)
+    chunks = _call_with_session(
+        engine.search, req.query, top_k=req.top_k, source_filter=req.source_filter, session_id=sid
+    )
     try:
         answer = engine.generate(req.query, chunks)
     except RuntimeError as exc:
@@ -270,7 +300,8 @@ def stream_chat(request: Request, req: QueryRequest):
     """Server-Sent Events (SSE) streaming endpoint for low Time-to-First-Token."""
     rate_limiter.check(request.client.host if request.client else "unknown")
     start = time.perf_counter()
-    ckey = _cache_key(req)
+    sid = _get_session_id(request)
+    ckey = _cache_key(req, sid)
     cached_resp = query_cache.get(ckey)
 
     def event_stream():
@@ -281,7 +312,9 @@ def stream_chat(request: Request, req: QueryRequest):
             return
 
         engine = _get_engine()
-        chunks = engine.search(req.query, top_k=req.top_k, source_filter=req.source_filter)
+        chunks = _call_with_session(
+            engine.search, req.query, top_k=req.top_k, source_filter=req.source_filter, session_id=sid
+        )
         sources = [s.model_dump() for s in _format_sources(chunks)]
         yield f"data: {json.dumps({'type': 'sources', 'sources': sources, 'cached': False})}\n\n"
 
