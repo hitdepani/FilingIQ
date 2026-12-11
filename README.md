@@ -119,7 +119,7 @@
 ## 🏗️ System Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph Client["Browser Client (Single-File UI)"]
         UI["Minimalist HTML/JS UI\n(SSE Stream + KaTeX + DOMPurify)"]
         SID["X-Session-ID\n(localStorage Isolation)"]
